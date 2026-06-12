@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أساسيات الحوسبة - الفصل الثاني (الإنترنت والويب) | إعداد قيس جازي</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#2563EB', // Blue 600
+                        secondary: '#F59E0B', // Amber 500
+                        darkbg: '#0F172A',
+                        darkcard: '#1E293B',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Cairo', sans-serif; scroll-behavior: smooth; }
+        
+        /* Progress Bar */
+        #progress-container { width: 100%; height: 5px; position: fixed; top: 0; left: 0; z-index: 100; background: transparent; }
+        #progress-bar { height: 5px; background: #2563EB; width: 0%; transition: width 0.2s ease; }
+        .dark #progress-bar { background: #60A5FA; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .dark ::-webkit-scrollbar-track { background: #1f2937; }
+        .dark ::-webkit-scrollbar-thumb { background: #4b5563; }
+
+        /* Animations */
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Accordion custom styles */
+        details > summary { list-style: none; cursor: pointer; transition: all 0.3s ease; }
+        details > summary::-webkit-details-marker { display: none; }
+        details[open] summary ~ * { animation: slideDown 0.3s ease-in-out; }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Mind Map basic CSS */
+        .mind-map-node { border-radius: 8px; padding: 10px 20px; background: #DBEAFE; border: 2px solid #2563EB; font-weight: bold; text-align: center; }
+        .dark .mind-map-node { background: #1E3A8A; border-color: #60A5FA; color: white; }
+        
+        /* Highlight term */
+        .term { font-weight: bold; color: #2563EB; }
+        .dark .term { color: #60A5FA; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-darkbg dark:text-slate-200 transition-colors duration-300">
+
+    <!-- Progress Bar -->
+    <div id="progress-container">
+        <div id="progress-bar"></div>
+    </div>
+
+    <!-- Mobile Overlay -->
+    <div id="sidebar-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden lg:hidden" onclick="toggleSidebar()"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="fixed top-0 right-0 h-screen w-72 bg-white dark:bg-darkcard shadow-2xl z-50 transform translate-x-full lg:translate-x-0 transition-transform duration-300 overflow-y-auto">
+        <div class="p-6 border-b dark:border-slate-700 flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold text-primary dark:text-blue-400">أساسيات الحوسبة</h1>
+                <p class="text-sm text-slate-500 dark:text-slate-400">الفصل الثاني: الإنترنت</p>
+                <p class="text-xs text-secondary font-bold mt-1">إعداد: قيس جازي</p>
+            </div>
+            <button onclick="toggleSidebar()" class="lg:hidden text-slate-500 hover:text-red-500">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        
+        <div class="p-4">
+            <!-- Search -->
+            <div class="relative mb-6">
+                <input type="text" id="searchInput" onkeyup="searchContent()" placeholder="ابحث في الفصل..." class="w-full bg-slate-100 dark:bg-slate-800 text-sm rounded-lg px-4 py-2 pl-10 focus:outline-none focus:ring-2 focus:ring-primary dark:text-white">
+                <i class="fas fa-search absolute left-3 top-2.5 text-slate-400"></i>
+            </div>
+
+            <nav class="space-y-1">
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">المواضيع الأساسية</p>
+                <a href="#internet-web" class="block px-4 py-2 rounded-lg hover:bg-blue-50 dark:hover:bg-slate-700 transition"><i class="fas fa-globe ml-2 text-primary"></i> 1. الإنترنت والويب</a>
+                <a href="#web-generations" class="block px-4 py-2 rounded-lg hover:bg-blue-50 dark:hover:bg-slate-700 transition"><i class="fas fa-layer-group ml-2 text-primary"></i> 2. أجيال الويب</a>
+                <a href="#connection" class="block px-4 py-2 rounded-lg hover:bg-blue-50 dark:hover:bg-slate-700 transition"><i class="fas fa-wifi ml-2 text-primary"></i> 3. الاتصال بالإنترنت</a>
+                <a href="#browsers-urls" class="block px-4 py-2 rounded-lg hover:bg-blue-50 dark:hover:bg-slate-700 transition"><i class="fas fa-window-maximize ml-2 text-primary"></i> 4. المتصفحات والعناوين</a>
+                <a href="#utilities" class="block px-4 py-2 rounded-lg hover:bg-blue-50 dark:hover:bg-slate-700 transition"><i class="fas fa-tools ml-2 text-primary"></i> 5. البرامج الخدمية</a>
+                <a href="#communication" class="block px-4 py-2 rounded-lg hover:bg-blue-50 dark:hover:bg-slate-700 transition"><i class="fas fa-comments ml-2 text-primary"></i> 6. الاتصال</a>
+                <a href="#search-tools" class="block px-4 py-2 rounded-lg hover:bg-blue-50 dark:hover:bg-slate-700 transition"><i class="fas fa-search ml-2 text-primary"></i> 7. أدوات البحث</a>
+                <a href="#ecommerce" class="block px-4 py-2 rounded-lg hover:bg-blue-50 dark:hover:bg-slate-700 transition"><i class="fas fa-shopping-cart ml-2 text-primary"></i> 8. التجارة الإلكترونية</a>
+                <a href="#cloud-computing" class="block px-4 py-2 rounded-lg hover:bg-blue-50 dark:hover:bg-slate-700 transition"><i class="fas fa-cloud ml-2 text-primary"></i> 9. الحوسبة السحابية</a>
+                <a href="#iot" class="block px-4 py-2 rounded-lg hover:bg-blue-50 dark:hover:bg-slate-700 transition"><i class="fas fa-laptop-house ml-2 text-primary"></i> 10. إنترنت الأشياء</a>
+                
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mt-6 mb-2">مراجعة وامتحانات</p>
+                <a href="#summary" class="block px-4 py-2 rounded-lg hover:bg-emerald-50 dark:hover:bg-slate-700 text-emerald-600 transition"><i class="fas fa-book-open ml-2"></i> ملخص الفصل</a>
+                <a href="#mindmap" class="block px-4 py-2 rounded-lg hover:bg-emerald-50 dark:hover:bg-slate-700 text-emerald-600 transition"><i class="fas fa-project-diagram ml-2"></i> الخريطة الذهنية</a>
+                <a href="#glossary" class="block px-4 py-2 rounded-lg hover:bg-emerald-50 dark:hover:bg-slate-700 text-emerald-600 transition"><i class="fas fa-spell-check ml-2"></i> قاموس المصطلحات</a>
+                <a href="#revision" class="block px-4 py-2 rounded-lg hover:bg-yellow-50 dark:hover:bg-slate-700 text-yellow-600 transition"><i class="fas fa-bolt ml-2"></i> ليلة الامتحان (هام!)</a>
+                <a href="#exams" class="block px-4 py-2 rounded-lg hover:bg-red-50 dark:hover:bg-slate-700 text-red-500 transition"><i class="fas fa-graduation-cap ml-2"></i> بنك الأسئلة الشامل</a>
+            </nav>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="lg:mr-72 min-h-screen pb-20">
+        <!-- Header Sticky -->
+        <header class="sticky top-0 z-30 bg-white/80 dark:bg-darkcard/80 backdrop-blur-md border-b dark:border-slate-700 p-4 flex justify-between items-center">
+            <div class="flex items-center">
+                <button onclick="toggleSidebar()" class="lg:hidden text-slate-600 dark:text-slate-300 ml-4 focus:outline-none">
+                    <i class="fas fa-bars text-2xl"></i>
+                </button>
+                <h2 class="text-xl font-bold hidden sm:block">أساسيات الحوسبة - المنهج الأكاديمي</h2>
+            </div>
+            <div class="flex items-center space-x-4 space-x-reverse">
+                <button id="theme-toggle" class="p-2 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-yellow-400 focus:outline-none transition-colors">
+                    <i id="theme-icon" class="fas fa-moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <div class="p-4 sm:p-8 max-w-5xl mx-auto space-y-12 searchable-content">
+
+            <!-- Hero Section -->
+            <div class="text-center py-10 fade-in">
+                <span class="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 text-sm font-medium px-3 py-1 rounded-full mb-4 inline-block">الفصل الثاني</span>
+                <h1 class="text-4xl font-extrabold mb-4 text-slate-900 dark:text-white">الإنترنت، الويب، والتجارة الإلكترونية</h1>
+                <p class="text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">شرح شامل ومرتب حسب التسلسل الأكاديمي للكتاب.</p>
+            </div>
+
+            <!-- Topic 1: Internet & Web -->
+            <section id="internet-web" class="bg-white dark:bg-darkcard rounded-2xl shadow-lg p-6 sm:p-8 fade-in">
+                <div class="flex items-center mb-6 border-b pb-4 dark:border-slate-700">
+                    <div class="bg-blue-100 dark:bg-blue-900 p-3 rounded-lg ml-4">
+                        <i class="fas fa-globe-americas text-primary text-2xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold">أولاً: الإنترنت والويب</h2>
+                </div>
+                
+                <div class="space-y-6 text-slate-800 dark:text-slate-200 leading-loose">
+                    <div>
+                        <h3 class="text-lg font-bold text-primary mb-2">تعريف الإنترنت</h3>
+                        <p class="mb-2">الإنترنت هي شبكة حاسوبية عملاقة تتكون من شبكات أصغر، تتيح لأي شخص متصل بها التجول والحصول على المعلومات والتواصل مع أي شخص في العالم. وهي الأساس للثورة الرقمية التي تتيح تبادل الكلمات والصور والفيديو وأي ملف رقمي بشكل فوري.</p>
+                    </div>
+
+                    <div>
+                        <h3 class="text-lg font-bold text-primary mb-2">التطور التاريخي للإنترنت</h3>
+                        <p class="mb-4">انطلقت الإنترنت عام 1969 حين موّلت وزارة الدفاع الأمريكية مشروعاً لإنشاء شبكة حاسوبية وطنية عُرفت باسم ARPANET. كان الهدف بناء شبكة تصمد أمام الهجمات العسكرية، وذلك بتقنية (Dynamic Rerouting) التي تُبقي الشبكة تعمل حتى لو انقطعت بعض الوصلات. <strong>أهم مراحل التطور:</strong></p>
+                        <ul class="list-none space-y-2">
+                            <li class="bg-slate-50 dark:bg-slate-800 p-2 rounded border dark:border-slate-700"><span class="font-bold text-primary mr-2">1969:</span> وضع أول 4 نقاط اتصال في جامعات أمريكية.</li>
+                            <li class="bg-slate-50 dark:bg-slate-800 p-2 rounded border dark:border-slate-700"><span class="font-bold text-primary mr-2">1972:</span> أول عرض عام للشبكة، وأول بريد إلكتروني أرسله "راي توملنس".</li>
+                            <li class="bg-slate-50 dark:bg-slate-800 p-2 rounded border dark:border-slate-700"><span class="font-bold text-primary mr-2">1973:</span> إضافة النرويج وإنجلترا.</li>
+                            <li class="bg-slate-50 dark:bg-slate-800 p-2 rounded border dark:border-slate-700"><span class="font-bold text-primary mr-2">1983:</span> اعتماد بروتوكول TCP/IP معياراً للشبكة، وإنشاء شبكة MILNET للمواقع العسكرية فقط.</li>
+                            <li class="bg-slate-50 dark:bg-slate-800 p-2 rounded border dark:border-slate-700"><span class="font-bold text-primary mr-2">1990:</span> إغلاق أرابنيت وخلافتها إنترنت.</li>
+                            <li class="bg-slate-50 dark:bg-slate-800 p-2 rounded border dark:border-slate-700"><span class="font-bold text-primary mr-2">1992:</span> مركز أبحاث CERN في سويسرا يقدّم مفهوم Hypertext الذي أفضى للويب العالمي.</li>
+                            <li class="bg-slate-50 dark:bg-slate-800 p-2 rounded border dark:border-slate-700"><span class="font-bold text-primary mr-2">1993:</span> إصدار أول متصفح "موزاييك" ثم "نتسكيب" و"مايكروسوفت إكسبلورر".</li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h3 class="text-lg font-bold text-primary mb-2">تعريف الويب (WWW)</h3>
+                        <p>الويب هي واجهة متعددة الوسائط للموارد المتاحة على الإنترنت، قُدّمت عام 1991. قبلها كانت الإنترنت نصوصاً فقط بلا صور ولا صوت. مبتكرها هو Tim Berners-Lee الذي أراد تحويل جميع أنظمة المعلومات لتبدو كنظام واحد لكل فرد. صفحات الويب يمكنها احتواء نصوص وصور وأصوات وفيديو وبرامج تفاعلية.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Topic 2: Web Generations -->
+            <section id="web-generations" class="bg-white dark:bg-darkcard rounded-2xl shadow-lg p-6 sm:p-8 fade-in">
+                <div class="flex items-center mb-6 border-b pb-4 dark:border-slate-700">
+                    <div class="bg-purple-100 dark:bg-purple-900 p-3 rounded-lg ml-4">
+                        <i class="fas fa-layer-group text-purple-600 dark:text-purple-400 text-2xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold">ثانياً: أجيال الويب</h2>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-slate-800 dark:text-slate-200">
+                    <div class="bg-slate-50 dark:bg-slate-800 p-4 rounded-lg border dark:border-slate-700">
+                        <h4 class="font-bold text-purple-600 text-xl mb-2">الجيل الأول (Web 1.0)</h4>
+                        <p class="text-sm">مبني على علاقة (واحد ← متعدد)، أي موقع واحد لعدد كبير من المستخدمين. صفحاته ثابتة وغير تفاعلية يضعها متخصصون في البرمجة. منصة للقراءة فقط، نادراً ما تُحدَّث، ولا تهتم بالمهارات الاجتماعية. أدواته: البريد الإلكتروني، القوائم البريدية، مجموعات الأخبار.</p>
+                    </div>
+                    <div class="bg-slate-50 dark:bg-slate-800 p-4 rounded-lg border dark:border-slate-700">
+                        <h4 class="font-bold text-purple-600 text-xl mb-2">الجيل الثاني (Web 2.0)</h4>
+                        <p class="text-sm">مبني على علاقة (متعدد ↔ متعدد)، تحوّلت فيه الإنترنت لمصنع للمعلومات التفاعلية. أهم تطبيقاته: التدوين الإلكتروني (Blog)، التأليف الحر (Wiki)، تقنية خلاصة المواقع (RSS)، والشبكات الاجتماعية (Social Networks).</p>
+                    </div>
+                    <div class="bg-slate-50 dark:bg-slate-800 p-4 rounded-lg border dark:border-slate-700">
+                        <h4 class="font-bold text-purple-600 text-xl mb-2">الجيل الثالث (Web 3.0)</h4>
+                        <p class="text-sm">الجيل الحالي ويُعرف بالويب الدلالي/الذكي. يفكر مثل الإنسان ويفهم معنى البيانات، يوظف الذكاء الصناعي لتقديم معلومات مخصصة. مثال: جوجل يجمع بيانات الطقس والمرور ويرسل تنبيهاً. مميزاته: التعامل المنطقي، الوصول لدلالات الكلمات، وتوظيف الذكاء لخدمة المستخدم.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Topic 3: Connection -->
+            <section id="connection" class="bg-white dark:bg-darkcard rounded-2xl shadow-lg p-6 sm:p-8 fade-in">
+                <div class="flex items-center mb-6 border-b pb-4 dark:border-slate-700">
+                    <div class="bg-emerald-100 dark:bg-emerald-900 p-3 rounded-lg ml-4">
+                        <i class="fas fa-wifi text-emerald-600 dark:text-emerald-400 text-2xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold">ثالثاً: الاتصال بالإنترنت</h2>
+                </div>
+                
+                <div class="space-y-4 text-slate-800 dark:text-slate-200">
+                    <p><strong>مزودو خدمة الإنترنت (ISP):</strong> الطريقة الأكثر شيوعاً للوصول للإنترنت هي من خلال Internet Service Provider، وهو شركة أو مؤسسة توفر مساراً للاتصال بالإنترنت عبر خطوط الهاتف أو الكابلات أو الوصلات اللاسلكية.</p>
+                    <h3 class="font-bold mt-4">الاستخدامات الأكثر شيوعاً للإنترنت:</h3>
+                    <ul class="list-disc list-inside space-y-1 text-sm bg-slate-50 dark:bg-slate-800 p-4 rounded border dark:border-slate-700">
+                        <li><span class="font-bold">التواصل:</span> الأكثر شعبية (بريد إلكتروني، صور، فيديو).</li>
+                        <li><span class="font-bold">التسوق:</span> من الأسرع نمواً.</li>
+                        <li><span class="font-bold">البحث:</span> الوصول لأكبر المكتبات العالمية.</li>
+                        <li><span class="font-bold">التعليم الإلكتروني:</span> دورات لكل المستويات.</li>
+                        <li><span class="font-bold">الترفيه:</span> موسيقى، أفلام، ألعاب، قنوات.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Topic 4: Browsers & URLs -->
+            <section id="browsers-urls" class="bg-white dark:bg-darkcard rounded-2xl shadow-lg p-6 sm:p-8 fade-in">
+                <div class="flex items-center mb-6 border-b pb-4 dark:border-slate-700">
+                    <div class="bg-amber-100 dark:bg-amber-900 p-3 rounded-lg ml-4">
+                        <i class="fas fa-window-maximize text-amber-600 dark:text-amber-400 text-2xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold">رابعاً: المتصفحات والعناوين</h2>
+                </div>
+                
+                <div class="space-y-6 text-slate-800 dark:text-slate-200">
+                    <div>
+                        <h3 class="font-bold text-amber-600 mb-2">المتصفحات (Browsers)</h3>
+                        <p class="text-sm mb-2">برامج توفر الوصول لموارد الويب والتفاعل معها. أشهرها: Apple Safari, Google Chrome, Microsoft Edge, Mozilla Firefox.</p>
+                    </div>
+
+                    <div>
+                        <h3 class="font-bold text-amber-600 mb-2">عنوان URL (محددات المواقع الموحدة)</h3>
+                        <p class="text-sm mb-2">لكل موقع عنوان يتكون من جزأين: الأول هو البروتوكول (مثل HTTPS)، والثاني هو اسم النطاق (مثل www.mtv.com). آخر جزء يحدد نوع المؤسسة:</p>
+                        <div class="overflow-x-auto text-sm">
+                            <table class="w-full text-center border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-200 dark:bg-slate-700"><th class="border p-2">اللاحقة</th><th class="border p-2">النوع</th><th class="border p-2">اللاحقة</th><th class="border p-2">النوع</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td class="border p-2 font-bold">.com</td><td class="border p-2">تجاري</td><td class="border p-2 font-bold">.edu</td><td class="border p-2">تعليمي</td></tr>
+                                    <tr><td class="border p-2 font-bold">.gov</td><td class="border p-2">حكومي</td><td class="border p-2 font-bold">.mil</td><td class="border p-2">عسكري</td></tr>
+                                    <tr><td class="border p-2 font-bold">.org</td><td class="border p-2">منظمات</td><td class="border p-2 font-bold">.net</td><td class="border p-2">شبكة</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="font-bold text-amber-600 mb-2">تقنيات صفحات الويب</h3>
+                        <ul class="list-disc list-inside text-sm space-y-1">
+                            <li><strong>HTML:</strong> لغة ترميز لعرض صفحات الويب.</li>
+                            <li><strong>CSS:</strong> أوراق الأنماط المتتالية للتنسيق والشكل.</li>
+                            <li><strong>JavaScript:</strong> للميزات التفاعلية كفتح نوافذ وفحص النماذج.</li>
+                            <li><strong>AJAX:</strong> جافا سكريبت غير التزامنية لجعل المواقع أسرع وتفاعلية (تستخدمها خرائط جوجل).</li>
+                            <li><strong>Applets:</strong> برامج صغيرة تعمل داخل المتصفح لعرض رسوميات أو ألعاب تفاعلية.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Topic 5: Utilities -->
+            <section id="utilities" class="bg-white dark:bg-darkcard rounded-2xl shadow-lg p-6 sm:p-8 fade-in">
+                <div class="flex items-center mb-6 border-b pb-4 dark:border-slate-700">
+                    <div class="bg-sky-100 dark:bg-sky-900 p-3 rounded-lg ml-4">
+                        <i class="fas fa-tools text-sky-600 dark:text-sky-400 text-2xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold">خامساً: البرامج الخدمية المفيدة على الويب</h2>
+                </div>
+                
+                <div class="space-y-6 text-slate-800 dark:text-slate-200">
+                    <p class="text-sm"><strong>المكونات الإضافية (Plug-ins):</strong> برامج تعمل تلقائياً كجزء من المتصفح. أشهرها: Acrobat Reader (لملفات PDF)، Flash Player (للفيديو والرسوم)، QuickTime، و Windows Media Player.</p>
+                    <p class="text-sm"><strong>الفلاتر (Filters):</strong> برامج تمنع الوصول إلى مواقع محددة، لحماية الأطفال وتحديد أوقات الاستخدام. أمثلة: Net Nanny, Norton Online Family.</p>
+                    
+                    <div class="bg-slate-50 dark:bg-slate-800 p-4 rounded border dark:border-slate-700">
+                        <h3 class="font-bold text-sky-600 mb-2">برامج نقل الملفات</h3>
+                        <p class="text-sm mb-2">التحميل (Downloading) نقل للحاسب، والرفع (Uploading) نقل للإنترنت. أنواعها:</p>
+                        <ul class="list-disc list-inside text-sm space-y-1">
+                            <li><strong>FTP / SFTP:</strong> بروتوكول نقل الملف (التقليدي والآمن).</li>
+                            <li><strong>Web-based:</strong> معتمد على الويب كـ Dropbox.</li>
+                            <li><strong>BitTorrent:</strong> توزيع الملفات عبر أجهزة متعددة في آنٍ واحد (مناسب للملفات الكبيرة جداً).</li>
+                        </ul>
+                    </div>
+                    
+                    <p class="text-sm"><strong>مواقع أمن الإنترنت (Security Suites):</strong> مجموعة برامج للحفاظ على الأمن (مكافحة فيروسات، فلاتر). أشهرها: McAfee و Norton Symantec.</p>
+                </div>
+            </section>
+
+            <!-- Topic 6: Communication -->
+            <section id="communication" class="bg-white dark:bg-darkcard rounded-2xl shadow-lg p-6 sm:p-8 fade-in">
+                <div class="flex items-center mb-6 border-b pb-4 dark:border-slate-700">
+                    <div class="bg-red-100 dark:bg-red-900 p-3 rounded-lg ml-4">
+                        <i class="fas fa-comments text-red-600 dark:text-red-400 text-2xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold">سادساً: الاتصال (Communication)</h2>
+                </div>
+                
+                <div class="space-y-6 text-slate-800 dark:text-slate-200">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-slate-50 dark:bg-slate-800 p-4 rounded border dark:border-slate-700">
+                            <h3 class="font-bold text-red-600 mb-2">البريد الإلكتروني</h3>
+                            <p class="text-sm mb-2">تتكون الرسالة من: الرأس Header (العناوين والموضوع)، الرسالة Message، والتوقيع Signature. عنوان البريد يتكون من اسم المستخدم @ اسم النطاق.</p>
+                            <p class="text-sm"><strong>الأنظمة:</strong> المعتمد على العميل Client-based (يُثبت كـ Outlook)، والمعتمد على الويب Web-based (كـ Gmail).</p>
+                        </div>
+                        <div class="bg-slate-50 dark:bg-slate-800 p-4 rounded border dark:border-slate-700">
+                            <h3 class="font-bold text-red-600 mb-2">الرسائل والمحادثات</h3>
+                            <p class="text-sm"><strong>الرسائل النصية (SMS/MMS):</strong> أقل من 160 حرف وصور.</p>
+                            <p class="text-sm mt-1"><strong>الرسائل الفورية (IM):</strong> اتصال حي مباشر ومؤتمرات فيديو (مثل Hangouts و Facebook).</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3 text-sm">
+                        <p><strong>الشبكات الاجتماعية:</strong> ظهرت مع الجيل الثاني، تجمع أصحاب الاهتمامات المشتركة (Facebook, Twitter, LinkedIn).</p>
+                        <p><strong>المدونات (Blog) والمدونات الصغيرة (Microblog):</strong> المدونة موقع شخصي يسمح للآخرين بالتعليق (WordPress). الصغيرة تنشر جملاً قصيرة بثوانٍ (Twitter).</p>
+                        <p><strong>التأليف الحر (Wiki):</strong> يسمح لأي شخص بالكتابة والتعديل (مثل Wikipedia). <span class="text-red-500 font-bold">الفرق:</span> المدونة يديرها شخص ويعلق الآخرون، الويكي يكتب ويعدل فيها الجميع.</p>
+                        <p><strong>تقنية RSS:</strong> الحصول على المعلومات الجديدة تلقائياً دون زيارة الموقع.</p>
+                        <p><strong>البث الشبكي (Webcasts):</strong> محتوى يُشاهد أثناء تحميله (Streaming) ولا يبقى على الجهاز (مثل YouTube)، بعكس الـ Podcast الذي يُحمل كاملاً قبل التشغيل.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Topic 7: Search Tools -->
+            <section id="search-tools" class="bg-white dark:bg-darkcard rounded-2xl shadow-lg p-6 sm:p-8 fade-in">
+                <div class="flex items-center mb-6 border-b pb-4 dark:border-slate-700">
+                    <div class="bg-indigo-100 dark:bg-indigo-900 p-3 rounded-lg ml-4">
+                        <i class="fas fa-search text-indigo-600 dark:text-indigo-400 text-2xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold">سابعاً: أدوات البحث</h2>
+                </div>
+                
+                <div class="space-y-4 text-slate-800 dark:text-slate-200">
+                    <p class="text-sm"><strong>خدمات البحث:</strong> تحتفظ بقواعد بيانات ضخمة، تستخدم برامج (عناكب - Spiders) تبحث باستمرار لتحديث البيانات.</p>
+                    
+                    <h3 class="font-bold text-indigo-600 mt-4">محركات البحث:</h3>
+                    <p class="text-sm">مثل: Google, Bing, Yahoo, DuckDuckGo. وهناك <strong>محركات متخصصة</strong> تركز البحث كمحرك Google Scholar (للبحث العلمي) و WebMD (للطب) و Findlaw (للقانون).</p>
+                    
+                    <div class="bg-slate-50 dark:bg-slate-800 p-4 rounded border dark:border-slate-700 mt-4">
+                        <h3 class="font-bold text-indigo-600 mb-2">تقييم محتوى الويب (4 اعتبارات أساسية)</h3>
+                        <ul class="list-disc list-inside text-sm space-y-1">
+                            <li><strong>التأليف (Authority):</strong> هل المؤلف خبير؟ هل الموقع رسمي؟</li>
+                            <li><strong>الدقة (Accuracy):</strong> هل راجع أحد المعلومات قبل نشرها؟</li>
+                            <li><strong>الموضوعية (Objectivity):</strong> هل المعلومات واقعية أم فيها تحيز؟</li>
+                            <li><strong>الحداثة (Currency):</strong> هل المعلومات محدّثة بشكل دوري؟</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Topic 8: E-commerce -->
+            <section id="ecommerce" class="bg-white dark:bg-darkcard rounded-2xl shadow-lg p-6 sm:p-8 fade-in">
+                <div class="flex items-center mb-6 border-b pb-4 dark:border-slate-700">
+                    <div class="bg-green-100 dark:bg-green-900 p-3 rounded-lg ml-4">
+                        <i class="fas fa-shopping-cart text-green-600 dark:text-green-400 text-2xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold">ثامناً: التجارة الإلكترونية (E-commerce)</h2>
+                </div>
+                
+                <div class="space-y-4 text-slate-800 dark:text-slate-200">
+                    <p class="text-sm"><strong>التعريف:</strong> شراء وبيع السلع عبر الإنترنت، وتشمل التوزيع والإعلان والتحويلات المالية والخدمات المصرفية.</p>
+                    <p class="text-sm"><strong>المزايا:</strong> الشراء بأي وقت/مكان، خيارات أوسع، تكلفة أقل، خفض تكاليف المنظمات. <strong>المخاطر:</strong> عدم التسليم الفوري، أمن الدفع، الاحتيال.</p>
+                    
+                    <div class="overflow-x-auto text-sm mt-4">
+                        <table class="w-full text-right border-collapse">
+                            <thead>
+                                <tr class="bg-green-100 dark:bg-green-900"><th class="border p-2">النموذج</th><th class="border p-2">الوصف</th><th class="border p-2">مثال</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td class="border p-2 font-bold">B2C</td><td class="border p-2">من الأعمال للمستهلك (الشركات تبيع للأفراد)</td><td class="border p-2">Amazon.com</td></tr>
+                                <tr><td class="border p-2 font-bold">C2C</td><td class="border p-2">من المستهلك للمستهلك (مزادات/مبوبة)</td><td class="border p-2">eBay.com</td></tr>
+                                <tr><td class="border p-2 font-bold">B2B</td><td class="border p-2">من الأعمال للأعمال (شركة لشركة)</td><td class="border p-2">شراء خشب من مورّد</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <p class="text-sm mt-4"><strong>الأمن:</strong> خياران للدفع: (Credit Card) الأسرع والأسهل، و (Digital Cash) مكافئ رقمي يُشترى من بنك متخصص وهو أكثر أماناً (مثل PayPal, Google Wallet).</p>
+                </div>
+            </section>
+
+            <!-- Topic 9: Cloud Computing -->
+            <section id="cloud-computing" class="bg-white dark:bg-darkcard rounded-2xl shadow-lg p-6 sm:p-8 fade-in">
+                <div class="flex items-center mb-6 border-b pb-4 dark:border-slate-700">
+                    <div class="bg-blue-100 dark:bg-blue-900 p-3 rounded-lg ml-4">
+                        <i class="fas fa-cloud text-blue-600 dark:text-blue-400 text-2xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold">تاسعاً: الحوسبة السحابية (Cloud Computing)</h2>
+                </div>
+                
+                <div class="space-y-4 text-slate-800 dark:text-slate-200">
+                    <p class="text-sm"><strong>التعريف:</strong> استخدام البرامج على الإنترنت وتخزين النتائج في السحابة بدلاً من الجهاز الشخصي، تحرر المستخدم من صيانة البرامج وتمكنه من الوصول من أي مكان.</p>
+                    <h3 class="font-bold text-blue-600 mt-2">المكونات الأساسية الثلاثة:</h3>
+                    <ul class="list-disc list-inside text-sm space-y-1">
+                        <li><strong>العملاء (Clients):</strong> الشركات والمستخدمون للوصول للبيانات بلا تثبيت للبرامج.</li>
+                        <li><strong>الإنترنت (Internet):</strong> يزود الاتصال، يعتمد على سرعته وموثوقيته.</li>
+                        <li><strong>مقدمو الخدمات (Service Providers):</strong> مؤسسات تقدم الوصول للبرامج والبيانات (مثال: Google Drive يوفر بديل Word/Excel مجاناً).</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Topic 10: IoT -->
+            <section id="iot" class="bg-white dark:bg-darkcard rounded-2xl shadow-lg p-6 sm:p-8 fade-in">
+                <div class="flex items-center mb-6 border-b pb-4 dark:border-slate-700">
+                    <div class="bg-teal-100 dark:bg-teal-900 p-3 rounded-lg ml-4">
+                        <i class="fas fa-laptop-house text-teal-600 dark:text-teal-400 text-2xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold">عاشراً: إنترنت الأشياء (IoT)</h2>
+                </div>
+                
+                <div class="space-y-4 text-slate-800 dark:text-slate-200">
+                    <p class="text-sm"><strong>التعريف:</strong> التطور الذي يسمح للأشياء اليومية المضمّنة بالإلكترونيات (هواتف، صانعات قهوة) بأن ترسل وتستقبل البيانات عبر الإنترنت.</p>
+                    <div class="bg-slate-50 dark:bg-slate-800 p-4 rounded border dark:border-slate-700">
+                        <h3 class="font-bold text-teal-600 mb-2">مثال عملي (Fitbit)</h3>
+                        <p class="text-sm">جهاز Fitbit يراقب البيانات الصحية. يستطيع تطبيق Apple Health App دمجها، تحليلها، وإرسال تقرير للمستخدم بنبضات القلب والخطوات والسعرات.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MASSIVE END OF CHAPTER SECTION -->
+            <div class="border-t-4 border-blue-500 my-12 pt-8"></div>
+            
+            <h2 class="text-3xl font-black text-center mb-10 text-primary">المراجعة الشاملة لليلة الامتحان</h2>
+
+            <!-- Mind Map -->
+            <section id="mindmap" class="bg-white dark:bg-darkcard rounded-2xl shadow-lg p-6 sm:p-8 mb-8 fade-in">
+                <h3 class="text-xl font-bold mb-6 text-center border-b pb-2"><i class="fas fa-sitemap ml-2"></i> الخريطة الذهنية للفصل الثاني</h3>
+                <div class="flex flex-col items-center space-y-6">
+                    <div class="mind-map-node w-48 shadow-lg bg-primary text-white border-none">الإنترنت والويب</div>
+                    <div class="h-8 w-1 bg-primary dark:bg-blue-400"></div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 w-full text-center">
+                        <div class="flex flex-col items-center p-3 bg-slate-50 dark:bg-slate-800 rounded-lg border dark:border-slate-700">
+                            <h4 class="font-bold text-primary text-sm mb-2">التاريخ والأجيال</h4>
+                            <div class="text-xs space-y-1 w-full text-right">
+                                <div><i class="fas fa-caret-left"></i> ARPANET (1969)</div>
+                                <div><i class="fas fa-caret-left"></i> الويب (1991)</div>
+                                <div><i class="fas fa-caret-left"></i> الجيل الأول (ثابت)</div>
+                                <div><i class="fas fa-caret-left"></i> الجيل الثاني (تفاعلي)</div>
+                                <div><i class="fas fa-caret-left"></i> الجيل الثالث (ذكي)</div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-center p-3 bg-slate-50 dark:bg-slate-800 rounded-lg border dark:border-slate-700">
+                            <h4 class="font-bold text-emerald-600 text-sm mb-2">التقنيات والأدوات</h4>
+                            <div class="text-xs space-y-1 w-full text-right">
+                                <div><i class="fas fa-caret-left"></i> مزود الخدمة (ISP)</div>
+                                <div><i class="fas fa-caret-left"></i> المتصفحات و URL</div>
+                                <div><i class="fas fa-caret-left"></i> HTML, JS, AJAX</div>
+                                <div><i class="fas fa-caret-left"></i> نقل الملفات (FTP)</div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-center p-3 bg-slate-50 dark:bg-slate-800 rounded-lg border dark:border-slate-700">
+                            <h4 class="font-bold text-purple-600 text-sm mb-2">الاتصال والبحث</h4>
+                            <div class="text-xs space-y-1 w-full text-right">
+                                <div><i class="fas fa-caret-left"></i> البريد، IM، ويكي</div>
+                                <div><i class="fas fa-caret-left"></i> المدونات، RSS</div>
+                                <div><i class="fas fa-caret-left"></i> البث الشبكي Webcast</div>
+                                <div><i class="fas fa-caret-left"></i> عناكب محركات البحث</div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-center p-3 bg-slate-50 dark:bg-slate-800 rounded-lg border dark:border-slate-700">
+                            <h4 class="font-bold text-amber-600 text-sm mb-2">التطبيقات الحديثة</h4>
+                            <div class="text-xs space-y-1 w-full text-right">
+                                <div><i class="fas fa-caret-left"></i> التجارة B2C, B2B, C2C</div>
+                                <div><i class="fas fa-caret-left"></i> السحابة (3 مكونات)</div>
+                                <div><i class="fas fa-caret-left"></i> إنترنت الأشياء (IoT)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Topic 3: Communication -->
+            <section id="communication" class="bg-white dark:bg-darkcard rounded-2xl shadow-lg p-6 sm:p-8 fade-in">
+                <div class="flex items-center mb-6 border-b pb-4 dark:border-slate-700">
+                    <div class="bg-purple-100 dark:bg-purple-900 p-3 rounded-lg ml-4">
+                        <i class="fas fa-comments text-purple-600 dark:text-purple-400 text-2xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold">3. خدمات الاتصال والتواصل (<span class="text-purple-600">Communication Services</span>)</h2>
+                </div>
+                
+                <div class="space-y-6 text-slate-800 dark:text-slate-200 leading-loose">
+                    <p>تقدم الإنترنت مجموعة واسعة من الخدمات لتسهيل تبادل المعلومات والتواصل بين المستخدمين:</p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-slate-50 dark:bg-slate-800 p-4 rounded-lg border dark:border-slate-700">
+                            <h4 class="font-bold text-primary mb-2">3.1 البريد الإلكتروني (E-mail)</h4>
+                            <p class="text-sm mb-2">من أقدم وأهم خدمات الإنترنت. يعتمد على تبادل الرسائل النصية والملفات المرفقة إلكترونياً. يعمل وفق بروتوكولات أساسية:</p>
+                            <ul class="list-disc list-inside text-xs space-y-1">
+                                <li><strong>SMTP:</strong> لرفع وإرسال الرسائل إلى الخادم.</li>
+                                <li><strong>POP3 / IMAP:</strong> لاستقبال وقراءة الرسائل من الخادم.</li>
+                            </ul>
+                        </div>
+                        <div class="bg-slate-50 dark:bg-slate-800 p-4 rounded-lg border dark:border-slate-700">
+                            <h4 class="font-bold text-primary mb-2">3.2 بروتوكول نقل الملفات (FTP)</h4>
+                            <p class="text-sm">بروتوكول قياسي (File Transfer Protocol) يُستخدم لنقل ونسخ الملفات عبر الشبكة بين جهاز العميل (Client) والخادم (Server).</p>
+                        </div>
+                        <div class="bg-slate-50 dark:bg-slate-800 p-4 rounded-lg border dark:border-slate-700">
+                            <h4 class="font-bold text-primary mb-2">3.3 المراسلة الفورية (IM)</h4>
+                            <p class="text-sm">برامج تتيح تبادل النصوص والصوت والصورة في الزمن الفعلي (Real-time)، تتطلب اتصال كلا الطرفين في نفس الوقت.</p>
+                        </div>
+                        <div class="bg-slate-50 dark:bg-slate-800 p-4 rounded-lg border dark:border-slate-700">
+                            <h4 class="font-bold text-primary mb-2">3.4 الشبكات الاجتماعية والمدونات</h4>
+                            <p class="text-sm">تطبيقات تنتمي للجيل الثاني للويب (Web 2.0)، تهدف إلى بناء مجتمعات افتراضية ومشاركة المحتوى (Social Networks). والمدونات (Blogs) هي مواقع تُحدث بشكل زمني لعرض المقالات.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Topic 4: Search Tools -->
+            <section id="search-tools" class="bg-white dark:bg-darkcard rounded-2xl shadow-lg p-6 sm:p-8 fade-in">
+                <div class="flex items-center mb-6 border-b pb-4 dark:border-slate-700">
+                    <div class="bg-sky-100 dark:bg-sky-900 p-3 rounded-lg ml-4">
+                        <i class="fas fa-search text-sky-600 dark:text-sky-400 text-2xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold">4. أدوات البحث (<span class="text-sky-600">Search Tools</span>)</h2>
+                </div>
+                
+                <div class="space-y-6 text-slate-800 dark:text-slate-200 leading-loose">
+                    <p>نظراً للحجم الهائل للمعلومات على الشبكة العنكبوتية، يتم الاعتماد على أدوات برمجية لاسترجاع المعلومات، وتقسم إلى:</p>
+                    
+                    <div>
+                        <h3 class="text-lg font-bold text-sky-600 mb-2">4.1 محركات البحث (Search Engines)</h3>
+                        <p class="mb-2">برامج متخصصة للبحث في قواعد بيانات ضخمة مبنية مسبقاً. تتألف هيكلية محرك البحث من ثلاثة أجزاء رئيسية:</p>
+                        <ol class="list-decimal list-inside space-y-2 bg-slate-50 dark:bg-slate-800 p-4 rounded border dark:border-slate-700 text-sm">
+                            <li><span class="font-bold">العناكب (Spiders / Crawlers):</span> برمجيات تجوب الويب تلقائياً وتتتبع الروابط لجمع البيانات وقراءة محتوى الصفحات.</li>
+                            <li><span class="font-bold">برنامج الفهرسة (Indexer):</span> قاعدة بيانات ضخمة تقوم بتنظيم وتصنيف الكلمات المجمعة من العناكب وربطها بعناوين الـ URL الخاصة بها.</li>
+                            <li><span class="font-bold">خوارزمية البحث (Search Algorithm):</span> الواجهة التي تستقبل كلمات المستخدم (Keywords)، وتبحث في الفهرس، وتطبق خوارزميات الترتيب (Ranking) لإظهار النتائج الأكثر صلة.</li>
+                        </ol>
+                    </div>
+
+                    <div>
+                        <h3 class="text-lg font-bold text-sky-600 mb-2">4.2 أدلة الويب (Web Directories)</h3>
+                        <p>تختلف عن محركات البحث بكونها تُدار وتصنف يدوياً بواسطة محررين بشريين، حيث تُرتب المواقع في بنية شجرية هرمية من العام إلى الخاص.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Topic 5: E-Commerce -->
+            <section id="ecommerce" class="bg-white dark:bg-darkcard rounded-2xl shadow-lg p-6 sm:p-8 fade-in">
+                <div class="flex items-center mb-6 border-b pb-4 dark:border-slate-700">
+                    <div class="bg-amber-100 dark:bg-amber-900 p-3 rounded-lg ml-4">
+                        <i class="fas fa-shopping-cart text-amber-600 dark:text-amber-400 text-2xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold">5. التجارة الإلكترونية (<span class="text-amber-600">E-Commerce</span>)</h2>
+                </div>
+                
+                <div class="space-y-6 text-slate-800 dark:text-slate-200 leading-loose">
+                    <p>هي تنفيذ أو إدارة الأنشطة التجارية المتعلقة ببيع وشراء السلع والخدمات، وتبادل البيانات المالية، عبر شبكات الاتصال والإنترنت.</p>
+
+                    <h3 class="text-lg font-bold text-amber-600 mb-2">النماذج الأساسية للتجارة الإلكترونية:</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                        <div class="bg-white dark:bg-darkcard p-4 rounded border dark:border-slate-700 shadow-sm">
+                            <div class="text-center font-black text-amber-500 text-2xl mb-2">B2C</div>
+                            <h4 class="font-bold text-center mb-2">Business-to-Consumer</h4>
+                            <p class="text-center text-slate-600 dark:text-slate-400">التجارة الموجهة من الشركة (قطاع الأعمال) إلى المستهلك النهائي. وهو ما يُعرف بالبيع بالتجزئة الإلكتروني (E-Tailing).</p>
+                        </div>
+                        <div class="bg-white dark:bg-darkcard p-4 rounded border dark:border-slate-700 shadow-sm">
+                            <div class="text-center font-black text-amber-500 text-2xl mb-2">B2B</div>
+                            <h4 class="font-bold text-center mb-2">Business-to-Business</h4>
+                            <p class="text-center text-slate-600 dark:text-slate-400">التجارة الموجهة من شركة إلى شركة أخرى. تمثل الغالبية العظمى من حجم التجارة الإلكترونية (مثل تجارة الجملة والتوريد).</p>
+                        </div>
+                        <div class="bg-white dark:bg-darkcard p-4 rounded border dark:border-slate-700 shadow-sm">
+                            <div class="text-center font-black text-amber-500 text-2xl mb-2">C2C</div>
+                            <h4 class="font-bold text-center mb-2">Consumer-to-Consumer</h4>
+                            <p class="text-center text-slate-600 dark:text-slate-400">المعاملات التجارية المباشرة بين المستهلكين، وغالباً ما تتم عبر أطراف ثالثة توفر المنصة (مثل المزادات الإلكترونية ومواقع الإعلانات المبوبة).</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Topic 6: Cloud Computing -->
+            <section id="cloud-computing" class="bg-white dark:bg-darkcard rounded-2xl shadow-lg p-6 sm:p-8 fade-in">
+                <div class="flex items-center mb-6 border-b pb-4 dark:border-slate-700">
+                    <div class="bg-blue-100 dark:bg-blue-900 p-3 rounded-lg ml-4">
+                        <i class="fas fa-cloud text-blue-600 dark:text-blue-400 text-2xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold">6. الحوسبة السحابية (<span class="text-blue-600">Cloud Computing</span>)</h2>
+                </div>
+                
+                <div class="space-y-6 text-slate-800 dark:text-slate-200 leading-loose">
+                    <p>هي تقنية تعتمد على نقل المعالجة ومساحات التخزين الخاصة بالحاسوب إلى ما يسمى السحابة (خوادم بعيدة يتم الوصول إليها عبر الإنترنت)، بدلاً من الاعتماد على الموارد المحلية للجهاز.</p>
+
+                    <h3 class="text-lg font-bold text-blue-600 mb-2">نماذج الخدمة في الحوسبة السحابية:</h3>
+                    <ul class="list-none space-y-3">
+                        <li class="bg-slate-50 dark:bg-slate-800 p-3 rounded border-l-4 border-l-blue-500">
+                            <strong>1. البرمجيات كخدمة (SaaS):</strong> توفير التطبيقات البرمجية الجاهزة للمستخدم عبر الإنترنت دون الحاجة لتثبيتها محلياً.
+                        </li>
+                        <li class="bg-slate-50 dark:bg-slate-800 p-3 rounded border-l-4 border-l-blue-500">
+                            <strong>2. المنصة كخدمة (PaaS):</strong> تقديم بيئة تطويرية متكاملة (أنظمة تشغيل وقواعد بيانات) لمطوري البرمجيات لإنشاء وتطبيقاتهم السحابية.
+                        </li>
+                        <li class="bg-slate-50 dark:bg-slate-800 p-3 rounded border-l-4 border-l-blue-500">
+                            <strong>3. البنية التحتية كخدمة (IaaS):</strong> تأجير موارد البنية التحتية المادية (مثل السيرفرات، الشبكات، وسعات التخزين) لقطاع الأعمال.
+                        </li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Topic 7: IoT -->
+            <section id="iot" class="bg-white dark:bg-darkcard rounded-2xl shadow-lg p-6 sm:p-8 fade-in">
+                <div class="flex items-center mb-6 border-b pb-4 dark:border-slate-700">
+                    <div class="bg-emerald-100 dark:bg-emerald-900 p-3 rounded-lg ml-4">
+                        <i class="fas fa-laptop-house text-emerald-600 dark:text-emerald-400 text-2xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold">7. إنترنت الأشياء (<span class="text-emerald-600">Internet of Things - IoT</span>)</h2>
+                </div>
+                
+                <div class="space-y-6 text-slate-800 dark:text-slate-200 leading-loose">
+                    <p>يشير مفهوم إنترنت الأشياء إلى شبكة واسعة من الأجهزة والكائنات المادية (الأشياء) المضمنة بمستشعرات (Sensors) ومحركات (Actuators) وبرمجيات، والتي تمتلك القدرة على الاتصال بشبكة الإنترنت لجمع وتبادل البيانات.</p>
+                    
+                    <div class="bg-slate-50 dark:bg-slate-800 p-4 rounded-lg border dark:border-slate-700">
+                        <p class="text-sm mb-2">يسمح هذا المفهوم للأجهزة بالاتصال والتفاعل مع بعضها البعض ومع البيئة المحيطة دون تدخل بشري مباشر، مما يسهم في الأتمتة الكاملة. من تطبيقاته: أنظمة المنازل الذكية، الشبكات الكهربائية الذكية، الرعاية الصحية والمراقبة عن بعد، والمدن الذكية.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MASSIVE END OF CHAPTER SECTION -->
+            <div class="border-t-4 border-blue-500 my-12 pt-8"></div>
+            
+            <h2 class="text-3xl font-black text-center mb-10 text-primary">المراجعة الشاملة لليلة الامتحان</h2>
+
+            <!-- Mind Map -->
+            <section id="mindmap" class="bg-white dark:bg-darkcard rounded-2xl shadow-lg p-6 sm:p-8 mb-8 fade-in">
+                <h3 class="text-xl font-bold mb-6 text-center border-b pb-2"><i class="fas fa-sitemap ml-2"></i> الخريطة الذهنية للفصل الثاني</h3>
+                <div class="flex flex-col items-center space-y-6">
+                    <div class="mind-map-node w-48 shadow-lg bg-primary text-white border-none">الفصل الثاني: الإنترنت وتطبيقاته</div>
+                    <div class="h-8 w-1 bg-primary dark:bg-blue-400"></div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full text-center">
+                        
+                        <!-- Column 1 -->
+                        <div class="flex flex-col items-center p-4 bg-slate-50 dark:bg-slate-800 rounded-lg border dark:border-slate-700">
+                            <h4 class="font-bold text-primary mb-3">1. الأساسيات والاتصال</h4>
+                            <div class="space-y-2 text-sm w-full">
+                                <div class="bg-white dark:bg-darkcard p-2 rounded shadow-sm border border-l-4 border-l-primary">الإنترنت مقابل الويب</div>
+                                <div class="bg-white dark:bg-darkcard p-2 rounded shadow-sm border border-l-4 border-l-primary">مزودو الخدمة (ISP)</div>
+                                <div class="bg-white dark:bg-darkcard p-2 rounded shadow-sm border border-l-4 border-l-primary">طرق الاتصال (Wi-Fi, 4G/5G)</div>
+                            </div>
+                        </div>
+
+                        <!-- Column 2 -->
+                        <div class="flex flex-col items-center p-4 bg-slate-50 dark:bg-slate-800 rounded-lg border dark:border-slate-700">
+                            <h4 class="font-bold text-secondary mb-3">2. الخدمات والتجارة</h4>
+                            <div class="space-y-2 text-sm w-full">
+                                <div class="bg-white dark:bg-darkcard p-2 rounded shadow-sm border border-l-4 border-l-secondary">التواصل (إيميل، محادثات، تواصل اجتماعي)</div>
+                                <div class="bg-white dark:bg-darkcard p-2 rounded shadow-sm border border-l-4 border-l-secondary">أدوات البحث (محركات البحث)</div>
+                                <div class="bg-white dark:bg-darkcard p-2 rounded shadow-sm border border-l-4 border-l-secondary">التجارة الإلكترونية (B2C, C2C, B2B)</div>
+                            </div>
+                        </div>
+
+                        <!-- Column 3 -->
+                        <div class="flex flex-col items-center p-4 bg-slate-50 dark:bg-slate-800 rounded-lg border dark:border-slate-700">
+                            <h4 class="font-bold text-emerald-600 mb-3">3. التقنيات الحديثة</h4>
+                            <div class="space-y-2 text-sm w-full">
+                                <div class="bg-white dark:bg-darkcard p-2 rounded shadow-sm border border-l-4 border-l-emerald-500">الحوسبة السحابية (تخزين/تطبيقات سحابية)</div>
+                                <div class="bg-white dark:bg-darkcard p-2 rounded shadow-sm border border-l-4 border-l-emerald-500">إنترنت الأشياء IoT (المنازل والأجهزة الذكية)</div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- Glossary -->
+            <section id="glossary" class="bg-white dark:bg-darkcard rounded-2xl shadow-lg p-6 sm:p-8 mb-8 fade-in">
+                <h3 class="text-xl font-bold mb-4 border-b pb-2"><i class="fas fa-book ml-2"></i> قاموس المصطلحات (Glossary)</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                    <div class="p-3 bg-slate-50 dark:bg-slate-800 rounded border dark:border-slate-700"><span class="font-bold text-primary mr-2">Internet:</span> شبكة حواسيب عالمية ضخمة (البنية التحتية).</div>
+                    <div class="p-3 bg-slate-50 dark:bg-slate-800 rounded border dark:border-slate-700"><span class="font-bold text-primary mr-2">WWW (Web):</span> الشبكة العنكبوتية، خدمة تعمل على الإنترنت لعرض الصفحات.</div>
+                    <div class="p-3 bg-slate-50 dark:bg-slate-800 rounded border dark:border-slate-700"><span class="font-bold text-primary mr-2">ISP:</span> مزود خدمة الإنترنت (شركة الاتصالات التي تمنحك النت).</div>
+                    <div class="p-3 bg-slate-50 dark:bg-slate-800 rounded border dark:border-slate-700"><span class="font-bold text-primary mr-2">Search Engine:</span> محرك البحث، موقع للبحث عن المعلومات (مثل Google).</div>
+                    <div class="p-3 bg-slate-50 dark:bg-slate-800 rounded border dark:border-slate-700"><span class="font-bold text-primary mr-2">E-Commerce:</span> التجارة الإلكترونية، بيع وشراء السلع والخدمات عبر الإنترنت.</div>
+                    <div class="p-3 bg-slate-50 dark:bg-slate-800 rounded border dark:border-slate-700"><span class="font-bold text-primary mr-2">Cloud Computing:</span> الحوسبة السحابية، استخدام مساحات وبرامج عبر الإنترنت بدلاً من جهازك.</div>
+                    <div class="p-3 bg-slate-50 dark:bg-slate-800 rounded border dark:border-slate-700"><span class="font-bold text-primary mr-2">IoT (Internet of Things):</span> إنترنت الأشياء، ربط الأدوات اليومية (مثل المكيف أو الساعة) بالإنترنت.</div>
+                    <div class="p-3 bg-slate-50 dark:bg-slate-800 rounded border dark:border-slate-700"><span class="font-bold text-primary mr-2">Social Networks:</span> شبكات التواصل الاجتماعي (مثل فيسبوك وإنستغرام).</div>
+                </div>
+            </section>
+
+            <!-- Night Before Revision -->
+            <section id="revision" class="bg-gradient-to-r from-yellow-50 to-orange-50 dark:from-yellow-900/30 dark:to-orange-900/30 rounded-2xl shadow-lg p-6 sm:p-8 mb-8 fade-in border-2 border-yellow-400">
+                <h3 class="text-xl font-bold mb-4 text-yellow-800 dark:text-yellow-400"><i class="fas fa-bolt ml-2 text-yellow-500"></i> ورقة مراجعة ليلة الامتحان (الزبدة)</h3>
+                <ul class="list-disc list-inside space-y-2 text-slate-800 dark:text-slate-200 font-medium">
+                    <li><strong>الإنترنت ليس هو الويب:</strong> الإنترنت هو الشبكة (الشوارع)، الويب هو صفحات ومواقع تعمل فوق هذه الشبكة.</li>
+                    <li><strong>محرك البحث ≠ المتصفح:</strong> جوجل كروم هو (متصفح)، بينما جوجل دوت كوم هو (محرك بحث).</li>
+                    <li>تطبيق <strong>السوق المفتوح</strong> يعتبر نوع <span class="term">C2C</span> (من مستهلك لمستهلك). بينما <strong>أمازون</strong> هو <span class="term">B2C</span> (شركة لمستهلك).</li>
+                    <li>خدمة مثل <strong>Google Drive</strong> تعتبر تطبيقاً لـ <span class="term">الحوسبة السحابية (Cloud Computing)</span> للتخزين.</li>
+                    <li>التحكم بإضاءة غرفتك عبر تطبيق الهاتف يندرج تحت مفهوم <span class="term">إنترنت الأشياء (IoT)</span>.</li>
+                    <li>للاتصال بالإنترنت يجب الاشتراك مع <span class="term">مزود خدمة (ISP)</span> مثل شركة زين أو أمنية.</li>
+                </ul>
+            </section>
+
+            <!-- The Big Exam Bank -->
+            <section id="exams" class="bg-white dark:bg-darkcard rounded-2xl shadow-lg p-6 sm:p-8 mb-8 fade-in">
+                <h3 class="text-2xl font-black mb-6 text-center text-red-600 dark:text-red-400"><i class="fas fa-graduation-cap ml-2"></i> بنك الأسئلة الشامل (اختبر نفسك للنهائي)</h3>
+                
+                <!-- Tabs for Exams -->
+                <div class="flex border-b mb-6 text-sm sm:text-base overflow-x-auto">
+                    <button class="px-4 py-2 font-bold text-primary border-b-2 border-primary focus:outline-none whitespace-nowrap" onclick="showTab('tab-mcq', this)">20 سؤال اختياري</button>
+                    <button class="px-4 py-2 text-slate-500 hover:text-primary focus:outline-none whitespace-nowrap" onclick="showTab('tab-tf', this)">10 صح وخطأ</button>
+                    <button class="px-4 py-2 text-slate-500 hover:text-primary focus:outline-none whitespace-nowrap" onclick="showTab('tab-scenario', this)">10 سيناريوهات</button>
+                </div>
+
+                <!-- MCQ Tab -->
+                <div id="tab-mcq" class="exam-tab space-y-4">
+                    <p class="text-sm text-slate-500 mb-4">*اضغط على "إظهار الإجابة" أسفل كل سؤال للتأكد.</p>
+                    <div id="mcq-container" class="space-y-4"></div>
+                </div>
+
+                <!-- T/F Tab -->
+                <div id="tab-tf" class="exam-tab space-y-4 hidden">
+                     <div id="tf-container" class="space-y-4"></div>
+                </div>
+
+                <!-- Scenario Tab -->
+                <div id="tab-scenario" class="exam-tab space-y-4 hidden">
+                    <div id="scenario-container" class="space-y-4"></div>
+                </div>
+
+            </section>
+
+        </div>
+        
+        <!-- Footer -->
+        <footer class="bg-slate-900 text-white p-8 text-center mt-10">
+            <p class="font-bold text-lg mb-2">أساسيات الحوسبة - الفصل الثاني</p>
+            <p class="text-slate-400 text-sm">المادة العلمية المستخرجة من منهج أساسيات الحوسبة | تصميم: <span class="text-yellow-400 font-bold">قيس جازي</span></p>
+            <p class="text-xs text-slate-500 mt-4">© 2026 جميع الحقوق محفوظة.</p>
+        </footer>
+    </main>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // 1. Sidebar Toggle
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            sidebar.classList.toggle('translate-x-full');
+            sidebar.classList.toggle('translate-x-0');
+            overlay.classList.toggle('hidden');
+        }
+
+        // 2. Dark Mode Toggle
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+        
+        // Check local storage or system preference
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+            themeIcon.classList.replace('fa-moon', 'fa-sun');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+
+        themeToggleBtn.addEventListener('click', function() {
+            document.documentElement.classList.toggle('dark');
+            if (document.documentElement.classList.contains('dark')) {
+                localStorage.setItem('theme', 'dark');
+                themeIcon.classList.replace('fa-moon', 'fa-sun');
+            } else {
+                localStorage.setItem('theme', 'light');
+                themeIcon.classList.replace('fa-sun', 'fa-moon');
+            }
+        });
+
+        // 3. Progress Bar
+        window.onscroll = function() {
+            let winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            let scrolled = (winScroll / height) * 100;
+            document.getElementById("progress-bar").style.width = scrolled + "%";
+        };
+
+        // 4. Search Filter
+        function searchContent() {
+            let input = document.getElementById('searchInput').value.toLowerCase();
+            let sections = document.querySelectorAll('.searchable-content section');
+            
+            sections.forEach(sec => {
+                let text = sec.innerText.toLowerCase();
+                if(text.includes(input)) {
+                    sec.style.display = "";
+                } else {
+                    sec.style.display = "none";
+                }
+            });
+        }
+
+        // 5. Tabs Logic
+        function showTab(tabId, btn) {
+            document.querySelectorAll('.exam-tab').forEach(tab => tab.classList.add('hidden'));
+            document.getElementById(tabId).classList.remove('hidden');
+            
+            let btns = btn.parentElement.querySelectorAll('button');
+            btns.forEach(b => {
+                b.classList.remove('text-primary', 'border-b-2', 'border-primary', 'font-bold');
+                b.classList.add('text-slate-500');
+            });
+            btn.classList.add('text-primary', 'border-b-2', 'border-primary', 'font-bold');
+            btn.classList.remove('text-slate-500');
+        }
+
+        // 6. Generate New Quiz Data (Academic Focus based on User's Text)
+        
+        // 20 MCQs
+        const mcqs = [
+            {q: "في أي عام تم تمويل مشروع ARPANET من قبل وزارة الدفاع الأمريكية؟", options: ["1991", "1983", "1969", "1993"], a: 2},
+            {q: "أي جيل من أجيال الويب يوصف بأنه يعتمد على علاقة 'واحد إلى متعدد' وصفحاته ثابتة للقراءة فقط؟", options: ["الجيل الأول Web 1.0", "الجيل الثاني Web 2.0", "الجيل الثالث Web 3.0", "الجيل الرابع Web 4.0"], a: 0},
+            {q: "ما هي التقنية التي استخدمتها ARPANET لإبقاء الشبكة تعمل حتى لو انقطعت بعض الوصلات؟", options: ["FTP", "AJAX", "Dynamic Rerouting", "BitTorrent"], a: 2},
+            {q: "المدونات (Blogs) والويكي (Wiki) هي تطبيقات ظهرت وبرزت في أي جيل من الويب؟", options: ["الجيل الأول", "الجيل الثاني", "الجيل الثالث", "جميع ما سبق"], a: 1},
+            {q: "لاحقة النطاق (.mil) في عناوين URL تُشير إلى أن الموقع:", options: ["حكومي", "منظمات", "تعليمي", "عسكري"], a: 3},
+            {q: "تقنية جافا سكريبت غير التزامنية التي تجعل المواقع أسرع وتفاعلية (مثل خرائط جوجل) تسمى:", options: ["HTML", "Applets", "CSS", "AJAX"], a: 3},
+            {q: "بروتوكول توزيع الملفات عبر أجهزة متعددة في آن واحد، والمناسب للملفات الكبيرة جداً هو:", options: ["SFTP", "BitTorrent", "Web-based", "SMTP"], a: 1},
+            {q: "ما هو الفارق الرئيسي بين المدونة (Blog) والويكي (Wiki)؟", options: ["الويكي للصور والمدونة للنصوص", "الويكي يديرها شخص واحد والمدونة يعدلها الجميع", "المدونة يديرها شخص واحد والويكي يعدّل فيها الجميع", "لا يوجد فرق"], a: 2},
+            {q: "المحتوى الذي يُشاهد أثناء تحميله (Streaming) ولا يبقى على الجهاز يسمى:", options: ["Podcast", "Webcasts", "BitTorrent", "FTP"], a: 1},
+            {q: "لتقييم محتوى الويب، المعيار الذي يتساءل 'هل المعلومات واقعية أم فيها تحيز؟' يُعرف بـ:", options: ["التأليف (Authority)", "الدقة (Accuracy)", "الحداثة (Currency)", "الموضوعية (Objectivity)"], a: 3},
+            {q: "بيع الأفراد للأفراد عبر مواقع المزادات أو الإعلانات المبوبة يندرج تحت نموذج التجارة:", options: ["B2B", "C2C", "B2C", "B2G"], a: 1},
+            {q: "أي مما يلي يُعد 'المكافئ الرقمي للنقد التقليدي' في التجارة الإلكترونية ويكون أكثر أماناً؟", options: ["Credit Card", "Digital Cash (مثل PayPal)", "Bitcoin فقط", "الشيكات البنكية"], a: 1},
+            {q: "المكونات الأساسية الثلاثة للحوسبة السحابية هي: الإنترنت، مقدمو الخدمات، و...", options: ["العملاء (Clients)", "المتصفحات", "المدونات", "الـ RSS"], a: 0},
+            {q: "مفهوم يسمح للأشياء اليومية كصانعات القهوة بإرسال واستقبال البيانات عبر الإنترنت:", options: ["الحوسبة السحابية", "التجارة الإلكترونية", "إنترنت الأشياء (IoT)", "الجيل الأول للويب"], a: 2},
+            {q: "برامج مثل (Net Nanny) التي تمنع الوصول إلى مواقع محددة لحماية الأطفال تُسمى:", options: ["المكونات الإضافية (Plug-ins)", "محركات البحث", "الفلاتر (Filters)", "العناكب (Spiders)"], a: 2},
+            {q: "من هو العالم الذي ابتكر الويب (WWW) عام 1991؟", options: ["راي توملنس", "تيم بيرنرز لي", "بيل غيتس", "ستيف جوبز"], a: 1},
+            {q: "تقنية (RSS) وظيفتها الأساسية هي:", options: ["نقل الملفات الكبيرة", "الدفع الإلكتروني الآمن", "الحصول على المعلومات الجديدة تلقائياً دون زيارة المواقع", "ترجمة المواقع للغات أخرى"], a: 2},
+            {q: "برنامج (Acrobat Reader) يُعد من:", options: ["المتصفحات (Browsers)", "المكونات الإضافية (Plug-ins)", "الفلاتر (Filters)", "مزودي الخدمة (ISP)"], a: 1},
+            {q: "في عنوان البريد الإلكتروني (user@domain.com)، ما الذي يسبق رمز @ ؟", options: ["اسم النطاق", "المرفقات", "كلمة المرور", "اسم المستخدم"], a: 3},
+            {q: "موقع (Google Scholar) هو مثال على:", options: ["مواقع التجارة الإلكترونية C2C", "محركات البحث المتخصصة", "شبكات التواصل الاجتماعي", "برامج المراسلة الفورية"], a: 1}
+        ];
+
+        // 10 T/F
+        const tfs = [
+            {q: "الإنترنت انطلقت عام 1969 كمشروع ممول من وزارة الدفاع الأمريكية.", a: true},
+            {q: "الجيل الثالث من الويب (Web 3.0) يعتمد على الذكاء الصناعي لفهم دلالات الكلمات.", a: true},
+            {q: "تطبيق (Apple Mail) هو مثال على نظام بريد إلكتروني معتمد على الويب (Web-based).", a: false},
+            {q: "بروتوكول TCP/IP تم اعتماده كمعيار لشبكة الإنترنت عام 1983.", a: true},
+            {q: "في التجارة الإلكترونية، شراء شركة أثاث للخشب من مورّد يعتبر نموذج (B2C).", a: false},
+            {q: "البث الشبكي (Webcast) يجب تحميله بالكامل على الجهاز قبل أن تتمكن من تشغيله.", a: false},
+            {q: "تقييم 'الحداثة' في محتوى الويب يعني التأكد من أن المعلومات محدّثة بشكل دوري.", a: true},
+            {q: "استخدام Google Drive للوصول إلى برامج بديلة لـ Word و Excel هو مثال على الحوسبة السحابية.", a: true},
+            {q: "الرسائل النصية (SMS) يمكنها نقل نصوص تتجاوز 1000 حرف بسهولة في الرسالة الواحدة ضمن الشبكة اللاسلكية.", a: false},
+            {q: "جهاز Fitbit الذي ينقل البيانات الصحية لتطبيق الهاتف هو مثال تطبيقي على إنترنت الأشياء (IoT).", a: true}
+        ];
+
+        // 10 Scenarios
+        const scenarios = [
+            {q: "سيناريو 1: تستخدم أسرة برنامج (Norton Online Family) لمنع أبنائهم من الدخول لمواقع غير لائقة في أوقات المذاكرة. ما هو تصنيف هذا البرنامج؟", a: "يصنف ضمن البرامج الخدمية كـ (فلاتر - Filters)."},
+            {q: "سيناريو 2: قام أحمد بكتابة مقال في موسوعة (Wikipedia)، وبعد ساعة قام شخص آخر من بلد مختلف بتعديل المقال وتطويره. أي تطبيق من تطبيقات ويب 2.0 تم استخدامه؟", a: "تطبيق التأليف الحر (Wiki)."},
+            {q: "سيناريو 3: تريد تحميل ملف فيديو حجمه 50 جيجابايت، ونصحك زميلك باستخدام برنامج يوزع التحميل عبر أجهزة متعددة لتسريعه. ما هي التقنية المقصودة؟", a: "تقنية (BitTorrent) لنقل الملفات الكبيرة."},
+            {q: "سيناريو 4: قمت بشراء سوار ذكي يقيس معدل ضربات القلب ويرسلها مباشرة لطبيبك عبر الإنترنت دون تدخل منك. ما هي التكنولوجيا المستخدمة؟", a: "تكنولوجيا إنترنت الأشياء (IoT)."},
+            {q: "سيناريو 5: أراد طالب جامعي البحث عن أوراق بحثية موثوقة لمشروع التخرج بدلاً من البحث في المواقع العامة. ما هي الأداة التي تنصحه بها؟", a: "استخدام محركات البحث المتخصصة مثل (Google Scholar)."},
+            {q: "سيناريو 6: متجر بقالة صغير قرر التوقف عن شراء البضائع من المندوبين، وأصبح يطلب بضاعته بالجملة عبر موقع إلكتروني خاص بالمصنع. ما نوع هذه التجارة الإلكترونية؟", a: "تجارة من الأعمال إلى الأعمال (B2B)."},
+            {q: "سيناريو 7: لاحظت أن تطبيق خرائط جوجل يقوم بتحديث جزء صغير من الشاشة (مثل موقعك) دون إعادة تحميل الصفحة كاملة ليكون سريعاً. ما هي لغة الويب المستخدمة لتحقيق ذلك؟", a: "تقنية جافا سكريبت غير التزامنية (AJAX)."},
+            {q: "سيناريو 8: اشتركت في خدمة إخبارية، وأصبحت الأخبار العاجلة تصل إلى حاسوبك فور نشرها دون أن تفتح موقع الصحيفة. ما التقنية المستخدمة؟", a: "تقنية خلاصة المواقع (RSS)."},
+            {q: "سيناريو 9: الشركة التي تدفع لها اشتراكاً شهرياً لتمديد كابل الإنترنت إلى منزلك تسمى؟", a: "مزود خدمة الإنترنت (ISP)."},
+            {q: "سيناريو 10: فتحت متصفحك لمشاهدة فيديو فطلب منك النظام تحميل برنامج صغير كجزء من المتصفح لتتمكن من المشاهدة (مثل Flash Player قديماً). ماذا يسمى هذا البرنامج؟", a: "المكونات الإضافية (Plug-ins)."}
+        ];
+
+        // Populate MCQ
+        const mcqCont = document.getElementById('mcq-container');
+        mcqs.forEach((item, index) => {
+            let optionsHTML = item.options.map((opt, i) => `
+                <div class="flex items-center space-x-2 space-x-reverse mb-1 text-slate-700 dark:text-slate-300">
+                    <span>${i+1}.</span> <span>${opt}</span>
+                </div>
+            `).join('');
+            
+            mcqCont.innerHTML += `
+                <div class="bg-slate-50 dark:bg-slate-800 p-4 rounded-lg border dark:border-slate-700">
+                    <p class="font-bold mb-3"><span class="text-primary">${index + 1}.</span> ${item.q}</p>
+                    ${optionsHTML}
+                    <details class="mt-3 group">
+                        <summary class="cursor-pointer text-sm text-secondary font-bold inline-block bg-white dark:bg-darkcard border px-3 py-1 rounded">إظهار الإجابة الصحيحة</summary>
+                        <div class="mt-2 p-2 bg-emerald-100 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200 rounded text-sm font-bold animate-[fadeIn_0.3s_ease-in]">
+                            الإجابة: ${item.options[item.a]}
+                        </div>
+                    </details>
+                </div>
+            `;
+        });
+
+        // Populate T/F
+        const tfCont = document.getElementById('tf-container');
+        tfs.forEach((item, index) => {
+            let correctText = item.a ? "صح (True)" : "خطأ (False)";
+            let colorClass = item.a ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400";
+            tfCont.innerHTML += `
+                <div class="bg-slate-50 dark:bg-slate-800 p-4 rounded-lg border dark:border-slate-700 flex flex-col sm:flex-row justify-between items-start sm:items-center">
+                    <p class="font-bold mb-2 sm:mb-0 w-3/4"><span class="text-primary">${index + 1}.</span> ${item.q}</p>
+                    <details class="group w-full sm:w-auto mt-2 sm:mt-0">
+                        <summary class="cursor-pointer text-sm bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 px-3 py-1 rounded text-center">الجواب</summary>
+                        <div class="mt-2 sm:absolute sm:-mr-12 p-2 bg-white dark:bg-darkcard border rounded shadow-lg text-sm font-bold ${colorClass} z-10">
+                            ${correctText}
+                        </div>
+                    </details>
+                </div>
+            `;
+        });
+
+        // Populate Scenarios
+        const scCont = document.getElementById('scenario-container');
+        scenarios.forEach((item, index) => {
+            scCont.innerHTML += `
+                <div class="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-200 dark:border-blue-800">
+                    <p class="font-bold text-blue-900 dark:text-blue-300 mb-3">${item.q}</p>
+                    <details class="group">
+                        <summary class="cursor-pointer text-sm bg-blue-600 text-white px-3 py-1 rounded inline-block hover:bg-blue-700 transition">تحليل وحل السيناريو</summary>
+                        <div class="mt-3 p-3 bg-white dark:bg-darkcard rounded border-l-4 border-blue-500 text-slate-700 dark:text-slate-300 text-sm leading-relaxed">
+                            <strong>الجواب النموذجي:</strong> ${item.a}
+                        </div>
+                    </details>
+                </div>
+            `;
+        });
+
+    </script>
+</body>
+</html>
